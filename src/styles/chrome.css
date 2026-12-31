@@ -1,0 +1,124 @@
+/* Everything fixed over the walk: preloader, nav, menu, wayfinder, cursor. */
+
+/* ---- preloader ---- */
+.preloader { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; color: var(--ink) }
+.preloader__half { position: absolute; inset: 0 50% 0 0; margin-right: -1px; background: var(--paper); transition: transform 1.1s cubic-bezier(.87, 0, .13, 1) .2s }
+.preloader__half--right { inset: 0 0 0 50%; margin: 0 }
+.preloader__body { position: relative; display: grid; justify-items: center; transition: opacity .3s, transform .3s var(--in-out) }
+.preloader__logo { width: 2.1rem; height: 2.1rem }
+.preloader__count {
+  font-size: clamp(7.5rem, 15.5vw, 16rem); font-weight: 800; line-height: 1; letter-spacing: -.055em; margin: -.03em 0 -.01em; padding: 0 .055em .04em 0;
+  background: linear-gradient(#2b2e37 18%, #090a0d 80%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.preloader__bar { width: min(22rem, 60vw); height: 2px; background: rgb(9 10 13 / .16) }
+.preloader__bar i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left }
+.preloader__status { margin-top: 1.5rem; color: #4a4f59 }
+.preloader__ask { position: absolute; top: calc(100% - 1.4rem); display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; width: min(30rem, 92vw); animation: rise .6s var(--out) }
+.preloader__ask .tag { border-color: rgb(9 10 13 / .32) }
+.preloader__ask .tag:hover { background: var(--ink); color: var(--paper) }
+.preloader[data-phase='ask'] .preloader__status { visibility: hidden }
+.preloader[data-phase='open'] { pointer-events: none }
+.preloader[data-phase='open'] .preloader__body { opacity: 0; transform: translateY(-.6rem) }
+.preloader[data-phase='open'] .preloader__half { transform: translateX(-101%) }
+.preloader[data-phase='open'] .preloader__half--right { transform: translateX(101%) }
+@media (prefers-reduced-motion: reduce) {
+  .preloader { transition: opacity .3s !important }
+  .preloader[data-phase='open'] { opacity: 0 }
+  .preloader[data-phase='open'] .preloader__half { transform: none }
+}
+
+/* ---- nav ---- */
+.nav { position: fixed; z-index: 40; inset: 0 0 auto; padding: 1.4rem var(--gutter) 0; display: flex; align-items: center; gap: .75rem; pointer-events: none }
+.nav > * { pointer-events: auto }
+.nav__progress { position: absolute; inset: 0 0 auto; height: 2px; pointer-events: none }
+.nav__progress i { display: block; height: 100%; background: var(--blue); transform: scaleX(0); transform-origin: left }
+.logo { width: 1.55rem; height: 1.55rem }
+.nav__brand { padding: 0 1.05rem 0 .8rem; font-size: .9375rem; margin-right: auto }
+.nav__bar { position: relative; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow); padding: 5px; transition: background-color var(--theme-time) }
+.nav__bar ul { display: flex }
+.nav__bar a {
+  position: relative; display: flex; align-items: center; gap: .6em; height: 2rem; padding: 0 .95rem; border-radius: 99px;
+  font-size: .75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-soft); transition: color .45s;
+}
+.nav__bar a::after { content: ''; position: absolute; inset: -6px 0 }
+.nav b { font-family: var(--mono); font-weight: 400; font-size: .92em; letter-spacing: -.02em; opacity: .72 }
+.nav__bar a:hover { color: var(--fg) }
+.nav__bar a[aria-current] { color: var(--bg); font-weight: 600 }
+.nav__marker { position: absolute; left: 0; top: 5px; height: 2rem; border-radius: 99px; background: var(--fg); transition: transform .45s var(--in-out), width .45s var(--in-out), background-color var(--theme-time) }
+.nav__sound { font-weight: 500; font-size: .8125rem }
+.nav__sound:hover, .nav__brand:hover { background: var(--bg) }
+.icon--sound { width: 1rem; height: 1rem }
+.bar { transform-origin: center; transform-box: fill-box }
+[aria-pressed='true'] .slash { display: none }
+[aria-pressed='true'] .bar { animation: bar 1s infinite alternate ease-in-out }
+[aria-pressed='true'] .bar:nth-child(2) { animation-duration: .7s }
+[aria-pressed='true'] .bar:nth-child(3) { animation-duration: 1.25s }
+@keyframes bar { from { transform: scaleY(1.15) } to { transform: scaleY(.45) } }
+.nav__status { min-height: 2rem; font-size: .8125rem; font-weight: 500 }
+.nav__status::after { display: none }
+.nav__status i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--blue); animation: pulse 2.4s infinite }
+@keyframes pulse { from { box-shadow: 0 0 0 0 rgb(79 123 255 / .55) } 70%, to { box-shadow: 0 0 0 .5rem rgb(79 123 255 / 0) } }
+.nav__toggle, .menu { display: none }
+@media (max-width: 1279px) {
+  .nav__status { display: none }
+  .nav__sound { padding: 0; width: 2.75rem }
+  .nav__sound span { display: none }
+}
+@media (max-width: 1019px) {
+  .nav { padding-top: .8rem; gap: .5rem }
+  .nav__bar { display: none }
+  .nav__brand, .nav__sound, .nav__toggle { z-index: 1 }
+  .nav__toggle { display: inline-flex; background: var(--fg); color: var(--bg); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; gap: .85rem }
+  .nav__toggle i { width: 1rem; height: 7px; border: solid currentColor; border-width: 1.4px 0; transition: height .4s var(--out) }
+  .nav[data-open] .nav__toggle i { height: 1.4px; border-bottom: 0 }
+
+  .menu {
+    position: fixed; inset: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; overflow-y: auto; overscroll-behavior: contain;
+    padding: 6.5rem var(--gutter) 2rem; background: #0d0f13; color: var(--paper); visibility: hidden;
+    clip-path: inset(0 0 100% 0); transition: clip-path .75s var(--in-out), visibility 0s .75s;
+  }
+  .nav[data-open] .menu { clip-path: inset(0); visibility: visible; transition-delay: 0s }
+  .nav[data-open] > .pill { background: var(--paper); color: var(--ink) }
+  .menu li { overflow: hidden; border-bottom: 1px solid rgb(235 233 227 / .14) }
+  .menu li a {
+    display: flex; align-items: baseline; gap: 1.1rem; padding: .7rem 0; font-size: clamp(2rem, 10vw, 3.5rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.15;
+    transform: translateY(110%); transition: transform .8s var(--out);
+  }
+  .nav[data-open] .menu li a { transform: none; transition-delay: calc(.22s + var(--i) * .05s) }
+  .menu b { font-size: .8125rem; letter-spacing: 0; color: #a9aeb9; opacity: 1 }
+  .menu [aria-current] { color: #8aa5ff }
+  .menu__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; font-size: .875rem; color: #a9aeb9 }
+  .menu__foot a { color: var(--paper); padding: .6rem 0; margin: -.6rem 0; border-bottom: 0 }
+}
+
+/* ---- wayfinder ---- */
+.wayfinder { position: fixed; z-index: 30; right: 1.85rem; top: 27%; height: 46vh; width: 1px; background: var(--line-strong); opacity: 0; pointer-events: none; transition: opacity .6s .7s, background-color var(--theme-time) }
+.is-entered .wayfinder { opacity: 1 }
+.wayfinder__at { position: absolute; left: 0; top: 0 }
+.wayfinder__at i { position: absolute; left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px rgb(79 123 255 / .28) }
+.wayfinder p {
+  position: absolute; left: -8px; top: 16px; width: 16px; padding: .3rem 0; display: flex; align-items: center; gap: .7rem; writing-mode: vertical-rl; white-space: nowrap;
+  font-size: .6875rem; line-height: 16px; border-radius: 5px; background: var(--surface); transition: transform .6s var(--out), background-color var(--theme-time), color var(--theme-time);
+}
+.wayfinder b { font-weight: 400; color: var(--fg) }
+.wayfinder[data-half='second'] p { transform: translateY(calc(-100% - 32px)) }
+
+/* ---- cursor ---- */
+.has-cursor, .has-cursor * { cursor: none !important }
+.cursor { position: fixed; z-index: 100; left: 0; top: 0; pointer-events: none; visibility: hidden }
+.cursor--dot { mix-blend-mode: difference }
+.has-cursor .cursor { visibility: visible }
+.cursor > * { position: absolute; border-radius: 50%; translate: -50% -50%; transition: transform .35s var(--out), opacity .2s }
+/* The dot and the ring are one circle: it swells while its filling fades. */
+.cursor__ring { width: 52px; height: 52px; border: 1.2px solid #fff; transform: scale(.19) }
+.cursor__dot { width: 52px; height: 52px; background: #fff; transform: scale(.19) }
+.cursor__disc {
+  width: 84px; height: 84px; display: grid; place-items: center; background: var(--blue); color: #fff; transform: scale(.1); opacity: 0;
+  font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+}
+.cursor[data-mode='ring'] :is(.cursor__ring, .cursor__dot) { transform: none }
+.cursor[data-mode='ring'] .cursor__dot { opacity: 0 }
+.cursor[data-mode='disc'] .cursor__disc { transform: none; opacity: 1 }
+.cursor[data-mode='disc'] :is(.cursor__dot, .cursor__ring) { opacity: 0 }
+.cursor.is-down[data-mode='ring'] .cursor__ring { transform: scale(.8) }
+.cursor.is-down[data-mode='disc'] .cursor__disc { transform: scale(.88) }

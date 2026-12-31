@@ -1,0 +1,83 @@
+*, ::before, ::after { box-sizing: border-box }
+html { scrollbar-width: thin; scrollbar-color: #797f8b transparent; -webkit-text-size-adjust: 100% }
+/* Large monitors: everything set in rem grows with the scene. */
+@media screen and (min-width: 1600px) { html { font-size: clamp(16px, 1vw, 26px) } }
+html.is-locked { overflow: hidden }
+html.lenis, html.lenis body { height: auto }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 1rem; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre { margin: 0; padding: 0; font: inherit }
+ul, ol { list-style: none }
+i, em { font-style: normal }
+a { color: inherit; text-decoration: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer }
+svg { display: block }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 4px }
+main:focus { outline: none }
+::selection { background: var(--blue-solid); color: #fff }
+
+.app { overflow-x: clip }
+.mono { font-family: var(--mono); font-size: .8125rem; letter-spacing: 0; color: var(--fg-soft) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip {
+  position: fixed; z-index: 95; top: .75rem; left: 50%; translate: -50% -5rem; padding: .75rem 1.25rem; border-radius: 99px;
+  background: var(--blue-solid); color: #fff; font-weight: 600; transition: translate .3s var(--out);
+}
+.skip:focus { translate: -50% 0 }
+.icon { width: .7em; height: .7em; flex: none }
+.icon--lg { width: 1.1em; height: 1.1em }
+
+/* Two-tone headings: the span is the softer second line. */
+.title { font-weight: 500; letter-spacing: -.045em; line-height: 1.02; text-wrap: balance }
+.soft, .line--soft { display: block; color: var(--fg-faint) }
+
+/* Lines that slide up from behind their own bottom edge. */
+.line { display: block; overflow: hidden; padding: 0 .06em .16em; margin: 0 -.06em -.16em }
+.line > span { display: block; transform: translateY(118%); transition: transform 1s var(--out) calc(var(--line-delay, 0s) + var(--n) * .09s) }
+.is-in .line > span, .is-entered .hero .line > span { transform: none }
+.title--md { font-size: clamp(1.75rem, 2.55vw, 2.5rem) }
+.title--lg { font-size: clamp(2rem, 3.35vw, 3.25rem) }
+.title--xl { font-size: clamp(2.75rem, 5.8vw, 5.75rem); line-height: .98 }
+
+/* ---- pills ---- */
+.pill, .tag, .chip, .label, .round {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6em; white-space: nowrap; border-radius: 99px; position: relative;
+  transition: background-color var(--theme-time), color var(--theme-time), border-color var(--theme-time), opacity .3s;
+}
+/* Quicker than the theme, so a pressed tag is never caught between two colours. */
+.tag, .chip { transition-duration: .3s }
+/* Small pills still get a 44px touch target. */
+.pill::after, .tag::after, .chip::after { content: ''; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); translate: 0 -50% }
+.pill { min-height: 2.75rem; padding: 0 1.15rem; background: var(--surface); font-size: .875rem; font-weight: 600; letter-spacing: -.02em; box-shadow: var(--shadow) }
+.pill--solid { background: var(--fg); color: var(--bg); box-shadow: none; font-weight: 500 }
+.pill--ink { background: var(--ink); color: var(--paper-high) }
+.tag { min-height: 2.3rem; padding: 0 1.05rem; border: 1px solid var(--line-strong); font-size: .75rem; font-weight: 500; letter-spacing: .055em; text-transform: uppercase }
+.tag--link { font-size: .8125rem; letter-spacing: -.01em; text-transform: none; min-height: 2.5rem }
+.tag[aria-pressed='true'] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600 }
+.chip { min-height: 2.5rem; padding: 0 1.05rem; border: 1px solid var(--line-strong); font-size: .8125rem; font-weight: 500 }
+.round { width: 2.75rem; height: 2.75rem; border: 1px solid var(--line-strong) }
+.chip[aria-pressed='true'] { background: var(--blue-solid); border-color: var(--blue-solid); color: #fff }
+@media (hover: hover) {
+  .pill--solid:hover, .pill--ink:hover, .tag[aria-pressed='true']:hover, .chip[aria-pressed='true']:hover { background: var(--blue-solid); color: #fff; border-color: var(--blue-solid); transition-duration: .2s }
+  .tag:not([aria-pressed='true']):hover, .chip:not([aria-pressed='true']):hover, .round:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); transition-duration: .2s }
+}
+
+/* ---- behind everything ---- */
+.sky { position: fixed; inset: 0; z-index: 0; background: linear-gradient(#cfd3da, #ebe9e3 62%, #dcdad4) }
+.sky i { position: absolute; inset: 0; opacity: 0 }
+.sky__storm { background: linear-gradient(#2c3f54, #51657a 45%, #33414f 58%, #46525f) }
+.no-webgl .sky__storm { opacity: var(--storm, 1) }
+.sky__dusk { background: linear-gradient(#56617c, #d79a80 58%, #cfc5bd) }
+.no-webgl .sky__dusk { opacity: var(--dusk, 0) }
+.sky__night { background: linear-gradient(#03041a, #0a0d2a 55%, #1c1f27 58%, #14161c) }
+.no-webgl .sky__night { opacity: var(--night, 0) }
+.stage { position: fixed; inset: 0; z-index: 1; pointer-events: none }
+.stage__canvas { display: block; width: 100%; height: 100lvh }
+.no-webgl .stage { visibility: hidden }
+main { position: relative; z-index: 2; pointer-events: none }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important }
+}

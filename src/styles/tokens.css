@@ -1,0 +1,17 @@
+:root {
+  --paper: #ebe9e3; --paper-high: #f7f5f0; --ink: #090a0d; --graphite: #16181d; --silver: #a9aeb9;
+  --blue: #4f7bff; --blue-solid: #3d63ee; --warm: #ffc68c;
+  --bg: var(--paper); --fg: var(--ink); --fg-soft: #4a4f59; --fg-faint: #6f7583;
+  --line: rgb(9 10 13 / .14); --line-strong: rgb(9 10 13 / .32);
+  --surface: rgb(249 248 244 / .87); --mist-day: rgb(241 240 236 / .82); --mist-night: rgb(9 10 13 / .84); --accent-ink: #2f52d8;
+  --shadow: 0 1px 1px rgb(9 10 13 / .04), 0 18px 40px -18px rgb(9 10 13 / .24);
+  --sans: 'Sora Variable', system-ui, sans-serif; --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+  --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
+  --out: cubic-bezier(.16, 1, .3, 1); --in-out: cubic-bezier(.65, 0, .35, 1); --theme-time: .5s;
+}
+[data-theme='night'] {
+  --bg: #090a0d; --fg: #ebe9e3; --fg-soft: #a9aeb9; --fg-faint: #7f8592;
+  --line: rgb(235 233 227 / .16); --line-strong: rgb(235 233 227 / .36);
+  --surface: rgb(22 24 29 / .84); --accent-ink: #8aa5ff;
+  --shadow: 0 1px 1px rgb(0 0 0 / .3), 0 18px 40px -18px rgb(0 0 0 / .8);
+}

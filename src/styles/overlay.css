@@ -1,0 +1,77 @@
+/* Project pages, notes, and the panels that slide between them. */
+.overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; overscroll-behavior: contain; background: #111317; color: var(--fg); scrollbar-width: thin; scrollbar-color: #757b87 transparent }
+.overlay__bar {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .55rem; padding: 1.4rem var(--gutter) 1.6rem; margin-bottom: -5.75rem; pointer-events: none;
+  background: linear-gradient(#111317 66%, transparent);
+}
+.overlay__bar > * { pointer-events: auto }
+.overlay__bar p { margin: 0 .8rem 0 auto }
+.overlay__bar .round { background: #111317 }
+.overlay__close { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase }
+
+.wipe { position: fixed; inset: 0; z-index: 60; overflow: hidden; visibility: hidden; pointer-events: none }
+.wipe i { position: absolute; inset: 0 50% 0 0; background: #16181d; border-right: 2px solid var(--warm); box-shadow: 0 0 26px 2px rgb(255 178 96 / .55); transform: translateX(-104%) }
+.wipe i + i { inset: 0 0 0 50%; border: solid var(--warm); border-width: 0 0 0 2px; transform: translateX(104%) }
+.wipe:not([data-phase='idle']) { visibility: visible; pointer-events: auto }
+.wipe[data-phase='shut'] i { transform: none; transition: transform .45s cubic-bezier(.65, 0, .35, 1) }
+.wipe[data-phase='open'] i { transition: transform .62s cubic-bezier(.65, 0, .25, 1) }
+
+.case { padding: 9.4rem var(--gutter) 0; max-width: 100rem; margin: 0 auto }
+.case__title { margin-top: 1rem; font-size: clamp(2.7rem, 7.5vw, 7.5rem); font-weight: 500; letter-spacing: -.055em; line-height: .92; overflow-wrap: break-word }
+.case__title .soft { color: #7f8592 }
+.case__meta { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 4.6rem; border-top: 1px solid var(--line-strong) }
+.case__meta div { padding: 1.1rem 1.25rem 0 0 }
+.case__meta div + div { padding-left: 1.25rem; border-left: 1px solid var(--line) }
+.case__meta dd { margin-top: .35rem; font-size: clamp(1.1rem, 1.7vw, 1.5rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.25 }
+
+.flow { margin-top: 6.5rem; padding: 4.4rem 3.6rem 2.2rem; border: 1px solid var(--line); border-radius: 2.4rem; background: radial-gradient(80% 90% at 50% 0, #161a2c, #0c0d11) }
+.flow svg { width: 100%; margin: 0 auto; overflow: visible }
+.flow__link { fill: none; stroke: rgb(235 233 227 / .26) }
+.flow__node rect { fill: #14161c; stroke: rgb(235 233 227 / .3) }
+.flow__node text { fill: var(--fg); font: 500 13.5px var(--mono); text-anchor: middle }
+.flow__pulse { fill: var(--blue); filter: drop-shadow(0 0 5px var(--blue)) }
+.flow figcaption { margin-top: 3.4rem; line-height: 1.6 }
+
+.case__row { display: grid; grid-template-columns: 26.7% 1fr; margin-top: 6.5rem }
+.case__row > .case__pair { grid-column: 2 }
+.case__overview { font-size: clamp(1.35rem, 2.5vw, 2.4rem); font-weight: 400; letter-spacing: -.035em; line-height: 1.27; text-wrap: pretty }
+.case__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5rem }
+.case__pair p:not(.mono) { margin-top: .9rem; font-size: 1.0625rem; line-height: 1.6; letter-spacing: -.01em; color: #c9cbd0 }
+.case__built { counter-reset: n; margin-top: 1rem }
+.case__built li { counter-increment: n; display: flex; gap: 1.2rem; padding: .85rem 0; border-top: 1px solid var(--line); font-size: 1.0625rem; letter-spacing: -.015em; line-height: 1.4 }
+.case__built li:last-child { border-bottom: 1px solid var(--line) }
+.case__built li::before { content: counter(n, decimal-leading-zero); font: .8125rem/1.8 var(--mono); color: var(--fg-soft) }
+.case__tech { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 2.6rem }
+.case__tech li { padding: .35rem .75rem; border: 1px solid var(--line); border-radius: 99px; color: var(--fg) }
+.case__credit { margin-bottom: 1.8rem }
+.case__next { display: block; width: 100%; margin-top: 8rem; padding: 2.4rem 0 7rem; border-top: 1px solid var(--line-strong); font-size: clamp(2.2rem, 7vw, 7rem); letter-spacing: -.055em; line-height: 1 }
+.case__next strong { display: block; margin-top: 1.2rem; font-weight: 500; transition: color .25s }
+@media (hover: hover) { .case__next:hover strong { color: var(--accent-ink) } }
+
+.note__title { margin-top: 1rem; max-width: 11em; font-size: clamp(2.5rem, 6vw, 6rem); font-weight: 500; letter-spacing: -.055em; line-height: .98; text-wrap: balance }
+.note__summary { max-width: 30em; margin-top: 2rem; font-size: clamp(1.15rem, 1.8vw, 1.6rem); letter-spacing: -.025em; line-height: 1.4; color: var(--fg-soft) }
+.note__body { max-width: 42rem; margin: 5rem 0 0 26.7%; font-size: 1.125rem; line-height: 1.7; letter-spacing: -.01em; color: #d3d4d6 }
+.note__body > * + * { margin-top: 1.4rem }
+.note__body h3 { margin-top: 3rem; font-size: 1.6rem; font-weight: 500; letter-spacing: -.04em; line-height: 1.25; color: var(--fg) }
+.note__body blockquote { margin-block: 2.6rem; padding-left: 1.5rem; border-left: 2px solid var(--warm); font-size: 1.6rem; line-height: 1.35; letter-spacing: -.035em; color: var(--fg) }
+.note__body li { position: relative; padding: .8rem 0 .8rem 1.6rem; border-top: 1px solid var(--line) }
+.note__body li::before { content: ''; position: absolute; left: .2rem; top: 1.55rem; width: .4rem; height: .4rem; border-radius: 50%; background: var(--blue) }
+.note__body pre { padding: 1.2rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 1rem }
+.note__body .pill { margin-top: 2.4rem }
+
+@media (max-width: 900px) {
+  .overlay__bar { padding-top: .8rem }
+  .case { padding-top: 7.5rem }
+  .case__meta { grid-template-columns: 1fr; margin-top: 2.6rem }
+  .case__meta div, .case__meta div + div { padding: .9rem 0; border: 0 }
+  .case__meta div + div { border-top: 1px solid var(--line) }
+  .flow { margin-top: 2rem; padding: 2rem 1.25rem 1.5rem; border-radius: 1.6rem }
+  .flow figcaption { margin-top: 1.8rem }
+  .case__row { grid-template-columns: 1fr; gap: 1rem; margin-top: 4rem }
+  .case__row > .case__pair { grid-column: 1 }
+  .case__next { margin-top: 5rem; padding-bottom: 5rem }
+  .note__body { margin: 3.5rem 0 0 }
+}
+@media (max-width: 760px) {
+  .case__pair { grid-template-columns: 1fr }
+}
