@@ -94,8 +94,8 @@ const tall = (x: number, z: number, turn: number, down = 0.27): { pos: Vec3; loo
  */
 export const TALL_STOPS: Partial<Record<StopId, { pos: Vec3; look: Vec3 }>> = {
   about: { pos: [0.25, 1.75, -12.7], look: [-0.35, -0.1, -17.9] },
-  'skills-in': tall(0, -29, 0),
-  'skills-out': tall(0, -76, 0),
+  'skills-in': tall(0, -29, 0, 0.36),
+  'skills-out': tall(0, -76, 0, 0.36),
   now: tall(-0.4, -86.4, 0.18),
   before: tall(0.4, -104.4, -0.18),
   'work-1': tall(-0.45, -122.6, 0.16),

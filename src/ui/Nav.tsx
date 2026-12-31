@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
 import { site } from '../content/site'
 import type { StopId } from '../lib/layout'
 import { sound } from '../lib/sound'
@@ -33,6 +33,7 @@ export function Nav({ inert }: { inert: boolean }) {
   const line = useRef<HTMLElement>(null)
   const bar = useRef<HTMLUListElement>(null)
   const marker = useRef<HTMLElement>(null)
+  const header = useRef<HTMLElement>(null)
   const current = useRef(0)
 
   useFrame(() => {
@@ -54,6 +55,16 @@ export function Nav({ inert }: { inert: boolean }) {
     return () => seen.disconnect()
   }, [active])
 
+  useEffect(() => {
+    const under = new Set<Element>()
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) under[e.isIntersecting ? 'add' : 'delete'](e.target)
+      header.current!.toggleAttribute('data-over', under.size > 0)
+    }, { rootMargin: '0px 0px -91% 0px' })
+    document.querySelectorAll('.hero__title, .hero__statement, main .card').forEach((el) => seen.observe(el))
+    return () => seen.disconnect()
+  }, [])
+
   const go = (stop: StopId) => (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return
     e.preventDefault()
@@ -62,7 +73,7 @@ export function Nav({ inert }: { inert: boolean }) {
 
   return (
     <>
-      <header className="nav" inert={inert}>
+      <header className="nav" ref={header} inert={inert}>
         <div className="nav__progress" aria-hidden="true"><i ref={line} /></div>
         <a className="pill nav__brand" href="#home" onClick={go('home')} aria-label={`${site.name}, back to the start`}>
           <Logo /><span>{site.name}</span>

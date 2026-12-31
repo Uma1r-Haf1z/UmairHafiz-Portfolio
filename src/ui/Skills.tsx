@@ -40,7 +40,6 @@ export function Skills() {
   /** A group chosen on the plaza: walk to it once the visitor has reached this hall. */
   const pending = useRef<string | null>(null)
   const waited = useRef(0)
-  const areas = useRef<HTMLDivElement>(null)
 
   useFrame((dt) => {
     const inside = walk.t > 2.3 && walk.t < 4.6
@@ -69,12 +68,6 @@ export function Skills() {
     bus.emit('skill-focus', !here ? null : focus ? `skill:${focus}` : groupId)
   }, [here, focus, groupId])
 
-  // On a phone the areas are one long row: bring the current one into view.
-  useEffect(() => {
-    const row = areas.current!, tag = row.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (tag && row.scrollWidth > row.clientWidth) row.scrollTo({ left: tag.offsetLeft - (row.clientWidth - tag.offsetWidth) / 2, behavior: walk.reduced ? 'auto' : 'smooth' })
-  }, [groupId])
-
   const pickGroup = (id: string) => {
     setSkill(null)
     const again = picked === id && !skill
@@ -93,7 +86,7 @@ export function Skills() {
         <div className="skills__cards" data-picked={skill ? true : undefined}>
           <Card side="left" className="skills__head">
             <h2 id="skills-title" className="title title--md"><Lines of={['What I', 'build with.']} /></h2>
-            <div className="skills__groups" role="group" ref={areas} aria-label="Skill areas">
+            <div className="skills__groups" role="group" aria-label="Skill areas">
               {skillGroups.map((g) => (
                 <button key={g.id} className="tag" aria-pressed={g.id === groupId} onClick={() => pickGroup(g.id)}>{g.title}</button>
               ))}
@@ -116,7 +109,7 @@ export function Skills() {
                       ))}
                     </ul>
                   ) : <p className="skills__blurb">In my toolkit, but not in a project shown here.</p>}
-                  <button className="skills__back" onClick={() => setSkill(null)}>Back to {group.title}</button>
+                  <button className="skills__back" onClick={() => setSkill(null)} aria-label={`Back to ${group.title}`}>Back<span> to {group.title}</span></button>
                 </div>
               ) : (
                 <div className="skills__text" key={group.id}>

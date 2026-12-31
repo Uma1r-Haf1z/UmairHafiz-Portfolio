@@ -68,6 +68,9 @@
 @media (max-width: 1019px) {
   .nav { padding-top: calc(.8rem + env(safe-area-inset-top)); gap: .5rem }
   .nav__bar { display: none }
+  /* Drawn only while text slides past underneath, so words never tangle with the buttons. */
+  .nav::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -1.6rem; background: linear-gradient(var(--bar) 62%, transparent); opacity: 0; pointer-events: none; transition: opacity .3s }
+  .nav[data-over]::before { opacity: 1 }
   .tabs {
     position: fixed; z-index: 40; inset: auto 0 0; display: block; padding: 0 max(.35rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(.35rem, env(safe-area-inset-left));
     background: var(--bar); border-top: 1px solid var(--line); opacity: 0; transform: translateY(100%); transition: opacity .5s .5s, transform .7s var(--out) .5s, background-color var(--theme-time), border-color var(--theme-time);
