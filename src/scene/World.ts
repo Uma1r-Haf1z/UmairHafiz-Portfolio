@@ -67,8 +67,13 @@ export async function startWorld(canvas: HTMLCanvasElement) {
   let narrow = 0
   const modules: SceneModule[] = []
 
+  /** The canvas in CSS pixels. On a phone it is taller than the window while the address bar shows. */
+  let w = 0, h = 0
   function resize() {
-    const w = Math.max(1, innerWidth), h = Math.max(1, canvas.clientHeight || innerHeight)
+    const width = Math.max(1, innerWidth), height = Math.max(1, canvas.clientHeight || innerHeight)
+    if (width === w && height === h) return // only the address bar moved
+    w = width
+    h = height
     renderer.setPixelRatio(quality.dpr)
     renderer.setSize(w, h, false)
     post.setSize(canvas.width, canvas.height)
@@ -110,14 +115,14 @@ export async function startWorld(canvas: HTMLCanvasElement) {
       console.error(`[scene] "${key}" failed to start`, err)
     }
   }
-  resize()
+  for (const m of modules) m.resize?.(w, h)
 
   // ---- pointer picking ----
   const ray = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
   let hover = ''
   let overUi = true
-  const isUi = (t: EventTarget | null) => t instanceof Element && !!t.closest('a, button, .card, .nav, .overlay, .menu, .bubble')
+  const isUi = (t: EventTarget | null) => t instanceof Element && !!t.closest('a, button, .card, .nav, .tabs, .overlay, .bubble')
   const labelOf = (p: Pick | null) => (!p ? '' : typeof p.label === 'string' ? p.label : p.label())
   let lastX = 0, lastY = 0, rubbed = 0
   addEventListener('pointermove', (e) => {
@@ -143,7 +148,7 @@ export async function startWorld(canvas: HTMLCanvasElement) {
   }
   addEventListener('click', (e) => {
     if (isUi(e.target) || getRoute()) return
-    pickAt((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)?.onClick()
+    pickAt((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2)?.onClick()
   })
 
   // ---- frame ----

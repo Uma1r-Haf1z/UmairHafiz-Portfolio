@@ -63,7 +63,7 @@ export async function createBanners(ctx: SceneContext, stands: Stands, slice: ()
       w: spot.w, h: spot.h, z: spot.z, face, edge, posts: [-0.36, 0.36], spill: 0.9,
       // Set apart sideways, and a little under full size, so both of a pair read from the stop.
       wide: { x: spot.side * (second ? 2.15 : 2.75), y: (spot.h / 2) * 0.88 + 0.05, scale: 0.88, yaw: -spot.side * 0.3 },
-      phone: { x: spot.side * (second ? -0.95 : 0.9), y: second ? 3.75 : 3.6, scale: 0.66, yaw: -spot.side * (second ? -0.14 : 0.14) },
+      phone: { x: spot.side * (second ? 1.3 : 1.55), y: 1.42, scale: 0.55, yaw: -spot.side * 0.26 },
     })
 
     // The drawing fills what is left between the text and the big word.

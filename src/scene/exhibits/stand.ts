@@ -104,7 +104,7 @@ export function createStands(parent: THREE.Object3D, shadows: boolean) {
       m.compose(p.set(x, bottom - 0.012, d.z), q, s.set(d.w * k, 0.036, DEPTH * k + 0.03))
       bars.setMatrixAt(i, m)
       const thick = lerp(0.055, 0.038, narrow)
-      const top = d.postTop === undefined ? bottom : lerp(d.postTop, d.phone.y + (d.h * k) / 2, narrow)
+      const top = d.postTop === undefined ? bottom : lerp(d.postTop, d.phone.y + d.h * k * 1.55, narrow)
       for (const offset of d.posts) {
         const along = offset * d.w * k, back = -0.02
         p.set(x + along * cos + back * sin, top / 2, d.z - along * sin + back * cos)

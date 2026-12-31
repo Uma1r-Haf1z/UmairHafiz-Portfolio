@@ -49,7 +49,7 @@ export async function createMascot(ctx: SceneContext, reflections: THREE.Texture
   let camZ = NaN, approach = 0, floorZ = 0, mood: Mood = 'idle'
   let yaw = 0, yawSpeed = 0, spinFrom = 0, stride = 0, weave = 0, wag = 0, glance = 2, still = 0, wasMoving = false
   let sit = 0, height = 0, heightSpeed = 0, squash = 0, squashSpeed = 0, lastLift = 0, falling = 0
-  let glow = 0, hover = 0, size = 1, scale = 1, scaleSpeed = 0, hoverSize = 2.1, wide = 1, shiver = 0
+  let glow = 0, hover = 0, size = 1, scale = 1, scaleSpeed = 0, hoverSize = 2.1, wide = 1, viewHeight = 1, shiver = 0
   let blink = 2, longWait = 9, nextPuff = 0, laugh = 0, giggle = 0, wriggle = 0, nextLaugh = 0, sinceBurst = 99, nextJoke = 0
 
   const transformed = () => mood === 'glow'
@@ -131,7 +131,7 @@ export async function createMascot(ctx: SceneContext, reflections: THREE.Texture
       pos.z = brain.z
       stride += Math.abs(pos.z - last.z)
       weave += (((mood === 'flee' ? 0.8 : mood === 'lead' ? 0.3 : 0) * roomAt(pos.z)) - weave) * damp(4, dt)
-      const line = clamp(pathX(pos.z) + Math.sin(stride * 0.62) * weave, -1.45, 1.45) * lerp(0.5, 1, wide)
+      const line = clamp(pathX(pos.z, wide) + Math.sin(stride * 0.62) * weave * lerp(0.4, 1, wide), -1.45, 1.45)
       pos.x += (line - pos.x) * (reduced || jumped ? 1 : damp(brain.returning > 0 ? 2.4 : 7 + Math.abs(brain.speed) * 1.3, dt))
       pos.x = clearOfScreens(pos.x, pos.z)
     }
@@ -342,7 +342,7 @@ export async function createMascot(ctx: SceneContext, reflections: THREE.Texture
     // ---- tell the page where the speech bubble goes ----
     top.set(pos.x, pos.y + (TOP_Y + 0.05) * scale, pos.z).project(camera)
     mascotScreen.x = (top.x * 0.5 + 0.5) * innerWidth
-    mascotScreen.y = (0.5 - top.y * 0.5) * innerHeight
+    mascotScreen.y = (0.5 - top.y * 0.5) * viewHeight
     mascotScreen.scale = scale
     mascotScreen.opacity = group.visible && entered && Math.abs(top.x) < 1.1 ? 1 : 0
     mascotScreen.finale = mood === 'glow' && (reduced || brain.age > 0.7)
@@ -351,6 +351,7 @@ export async function createMascot(ctx: SceneContext, reflections: THREE.Texture
   return {
     update,
     resize(width, height) {
+      viewHeight = height
       wide = smoothstep(0.6, 1.15, width / height)
       size = lerp(0.86, 1, wide)
       hoverSize = lerp(0.78, 2.1, wide)

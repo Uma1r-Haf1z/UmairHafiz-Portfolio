@@ -36,7 +36,7 @@ const WALL_FIT = { startZ: WALL.startZ - 2.4, pitch: 3.9, scale: 0.93, rows: [3.
 
 const wallPose = (col: number, row: number): { wide: Pose; phone: Pose } => ({
   wide: { x: WALL.x - 0.4 - col * 0.42, y: WALL_FIT.rows[row], scale: WALL_FIT.scale, yaw: -0.45 },
-  phone: { x: 0.2 - col * 0.8, y: row ? 3.6 : 5.2, scale: 0.76, yaw: -0.24 },
+  phone: { x: 1.72, y: row ? 1.02 : 2.3, scale: 0.62, yaw: -0.42 },
 })
 
 export async function createScreens(ctx: SceneContext, stands: Stands, hover: Hover, slice: () => Promise<void>) {
@@ -62,7 +62,7 @@ export async function createScreens(ctx: SceneContext, stands: Stands, hover: Ho
     const last = i === SCREENS.length - 1
     await add(featuredWork[i], spot, low ? 0.75 : 1, {
       wide: { x: last ? spot.x - 0.2 : spot.x - spot.side * 0.15, y: spot.y - 0.38, scale: last ? 0.8 : 0.84, yaw: -spot.side * 0.24 },
-      phone: { x: spot.side * 0.04, y: 4.45, scale: 0.75, yaw: -spot.side * 0.1 },
+      phone: { x: spot.side * 1.75, y: 1.72, scale: 0.53, yaw: -spot.side * 0.3 },
       posts: [-0.31, 0.31], spill: 1,
     }, createWake(`work-${i + 1}` as StopId, spot.z, { sound: true }))
   }

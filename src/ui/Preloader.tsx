@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { damp } from '../lib/layout'
 import { sound } from '../lib/sound'
 import { bus, walk } from '../lib/walk'
 import { load } from './boot'
 import { useFrame, useScrollLock } from './hooks'
-import { Logo } from './icons'
+import { Logo, SoundBars } from './icons'
 
 const MIN_SECONDS = 1.6
 /** The counter fades first; the panels start to part this much later. */
@@ -16,7 +16,7 @@ const STATUS = [
   { from: 68, text: 'Waking the bug' },
   { from: 100, text: 'Ready' },
 ]
-/** 'ask' only happens when the visitor left sound on last time: the browser needs a click before it may play. */
+/** 'ask' offers the walk with or without sound. Browsers only allow sound after a click, so it cannot simply start. */
 type Phase = 'load' | 'ready' | 'ask' | 'open' | 'gone'
 
 export function Preloader() {
@@ -49,7 +49,7 @@ export function Preloader() {
   useEffect(() => {
     if (phase === 'ask') firstChoice.current?.focus({ preventScroll: true })
     if (phase === 'ready') {
-      const t = setTimeout(() => setPhase(sound.state() === 'waiting' ? 'ask' : 'open'), 160)
+      const t = setTimeout(() => setPhase('ask'), 160)
       return () => clearTimeout(t)
     }
     if (phase === 'open') {
@@ -59,14 +59,16 @@ export function Preloader() {
     }
   }, [phase])
 
-  const choose = (withSound: boolean) => () => {
+  const choose = (withSound: boolean) => (e: MouseEvent) => {
+    e.stopPropagation()
     sound.set(withSound)
     setPhase('open')
   }
 
   if (phase === 'gone') return null
   return (
-    <div className="preloader" data-phase={phase} role={phase === 'ask' ? 'dialog' : 'status'} aria-label={phase === 'ask' ? 'Ready to enter' : 'Loading'}>
+    // Sound is the default: a click anywhere but on the quiet choice walks in with it.
+    <div className="preloader" data-phase={phase} data-sound onClick={phase === 'ask' ? choose(true) : undefined} role={phase === 'ask' ? 'dialog' : 'status'} aria-label={phase === 'ask' ? 'Ready to enter' : 'Loading'}>
       <i className="preloader__half" /><i className="preloader__half preloader__half--right" />
       <div className="preloader__body">
         <Logo className="preloader__logo" />
@@ -75,8 +77,8 @@ export function Preloader() {
         <p ref={status} className="mono preloader__status" aria-hidden="true">{STATUS[0].text}</p>
         {phase === 'ask' && (
           <div className="preloader__ask">
-            <button ref={firstChoice} className="pill pill--ink" data-sound onClick={choose(true)}>Enter with sound</button>
-            <button className="tag tag--link" data-sound onClick={choose(false)}>Enter without sound</button>
+            <button ref={firstChoice} className="pill pill--ink" onClick={choose(true)}><SoundBars />Enter with sound</button>
+            <button className="tag tag--link" onClick={choose(false)}>Enter without sound</button>
           </div>
         )}
       </div>

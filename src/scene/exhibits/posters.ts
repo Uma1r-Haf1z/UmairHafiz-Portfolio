@@ -43,9 +43,9 @@ function drawPoster(note: Note, width: number, density: number) {
 
 /** Two flank the note list at the stop; the third stands between them further on, seen before and after it. */
 const POSES: { z: number; wide: Pose; phone: Pose }[] = [
-  { z: -196.2, wide: { x: -2.52, y: 1.6, scale: 0.76, yaw: 0.34 }, phone: { x: -0.72, y: 3.2, scale: 0.6, yaw: 0.14 } },
-  { z: -196.9, wide: { x: 2.82, y: 1.69, scale: 0.8, yaw: -0.34 }, phone: { x: 0.78, y: 3.35, scale: 0.6, yaw: -0.14 } },
-  { z: POSTERS[2].z, wide: { x: -1.6, y: 1.85, scale: 0.9, yaw: 0.12 }, phone: { x: 0, y: 2.7, scale: 0.5, yaw: 0 } },
+  { z: -196.2, wide: { x: -2.52, y: 1.6, scale: 0.76, yaw: 0.34 }, phone: { x: -1.12, y: 1.25, scale: 0.52, yaw: 0.3 } },
+  { z: -196.9, wide: { x: 2.82, y: 1.69, scale: 0.8, yaw: -0.34 }, phone: { x: 1.14, y: 1.25, scale: 0.52, yaw: -0.3 } },
+  { z: POSTERS[2].z, wide: { x: -1.6, y: 1.85, scale: 0.9, yaw: 0.12 }, phone: { x: 1.5, y: 1.3, scale: 0.55, yaw: -0.2 } },
 ]
 
 export async function createPosters(ctx: SceneContext, stands: Stands, hover: Hover, slice: () => Promise<void>) {

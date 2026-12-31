@@ -3,7 +3,7 @@ import { notes } from '../content/notes'
 import { site } from '../content/site'
 import { work } from '../content/work'
 import { closeRoute, getRoute, openRoute, useRoute, type Route } from '../lib/router'
-import { bus, walk } from '../lib/walk'
+import { bus, markPlace, walk } from '../lib/walk'
 import { CasePage } from './CasePage'
 import { useFocusTrap, useScrollLock } from './hooks'
 import { Arrow, Cross } from './icons'
@@ -36,6 +36,7 @@ export function Overlay() {
   const dialog = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const opener = useRef<HTMLElement | null>(null)
+  const comeBack = useRef<(() => void) | null>(null)
   const page = resolve(shown)
   const key = page && `${page.kind}/${page.index}`
 
@@ -52,6 +53,7 @@ export function Overlay() {
   }, [])
 
   useEffect(() => {
+    if (route) comeBack.current ??= markPlace()
     if (route && !resolve(route)) {
       // A link to nothing: replace it, so that Back does not lead here again.
       history.replaceState(null, '', location.pathname + location.search)
@@ -75,7 +77,11 @@ export function Overlay() {
       document.title = `${title} — ${site.name}`
     } else {
       document.title = site.seo.title
-      if (wasOpen.current) opener.current?.focus({ preventScroll: true })
+      if (wasOpen.current) {
+        opener.current?.focus({ preventScroll: true })
+        comeBack.current?.()
+        comeBack.current = null
+      }
     }
     wasOpen.current = !!page
   }, [key])

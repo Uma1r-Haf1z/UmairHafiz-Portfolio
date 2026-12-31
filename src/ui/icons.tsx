@@ -36,3 +36,16 @@ export const SoundBars = () => (
     <path className="slash" d="M1.5 13.5 14.5 2.5" />
   </svg>
 )
+
+const tab = (d: string) => () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+/** The bottom bar, by section id. */
+export const TAB_ICONS: Record<string, () => React.JSX.Element> = {
+  home: tab('M4 10.8 12 4l8 6.8V19a1 1 0 0 1-1 1h-4.6v-5.4H9.6V20H5a1 1 0 0 1-1-1z'),
+  about: tab('M12 11.6a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6M4.8 20c.5-3.6 3.4-5.6 7.2-5.6s6.7 2 7.2 5.6'),
+  skills: tab('M6 8.4a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M18 10.7a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M10.5 20a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M8.2 6.6l7.6 1.5M6.9 8.3l2.7 7.5M16.6 10.3l-4.5 5.8'),
+  journey: tab('M6 20.5V3.8M6 4.8h11.5l-2.6 3.9 2.6 3.9H6'),
+  work: tab('M4 5h16v10.5H4zM9 20h6M12 15.5V20'),
+  contact: tab('M4 6h16v12H4zM4.5 6.7 12 12.6l7.5-5.9'),
+}

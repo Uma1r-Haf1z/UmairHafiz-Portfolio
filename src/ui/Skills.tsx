@@ -40,6 +40,7 @@ export function Skills() {
   /** A group chosen on the plaza: walk to it once the visitor has reached this hall. */
   const pending = useRef<string | null>(null)
   const waited = useRef(0)
+  const areas = useRef<HTMLDivElement>(null)
 
   useFrame((dt) => {
     const inside = walk.t > 2.3 && walk.t < 4.6
@@ -47,7 +48,6 @@ export function Skills() {
       setHere((last.current.here = inside))
       if (!inside && walk.t > 4) { setPicked(null); setSkill(null) }
     }
-    if (compact) return
     const next = groupAhead()
     if (next !== last.current.ahead) {
       if (last.current.ahead === picked) setPicked(null) // walked on past the chosen group
@@ -69,11 +69,17 @@ export function Skills() {
     bus.emit('skill-focus', !here ? null : focus ? `skill:${focus}` : groupId)
   }, [here, focus, groupId])
 
+  // On a phone the areas are one long row: bring the current one into view.
+  useEffect(() => {
+    const row = areas.current!, tag = row.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (tag && row.scrollWidth > row.clientWidth) row.scrollTo({ left: tag.offsetLeft - (row.clientWidth - tag.offsetWidth) / 2, behavior: walk.reduced ? 'auto' : 'smooth' })
+  }, [groupId])
+
   const pickGroup = (id: string) => {
     setSkill(null)
     const again = picked === id && !skill
     setPicked(again ? null : id)
-    if (!again && !compact) walkToGroup(section.current!, id)
+    if (!again) walkToGroup(section.current!, id)
   }
   const pickSkill = (label: string) => setSkill(skill === label ? null : label)
   const used = skill ? workUsing(skill) : []
@@ -84,43 +90,45 @@ export function Skills() {
       <i className="skills__span" data-stop="skills-out" data-stop-align="end" />
       {!compact && <Labels selected={skill} dimOthers={picked} onPick={pickSkill} onHover={setHovered} />}
       <div className="skills__stage">
-        <Card side="left" className="skills__head">
-          <h2 id="skills-title" className="title title--md"><Lines of={['What I', 'build with.']} /></h2>
-          <div className="skills__groups" role="group" aria-label="Skill areas">
-            {skillGroups.map((g) => (
-              <button key={g.id} className="tag" aria-pressed={g.id === groupId} onClick={() => pickGroup(g.id)}>{g.title}</button>
-            ))}
-          </div>
-        </Card>
-        <Card side="right" className="skills__panel">
-          <p className="sr">{group.title}: {group.skills.join(', ')}.</p>
-          <div className="skills__chips" role="group" aria-label={`Skills: ${group.title}`}>
-            {group.skills.map((s) => <button key={s} className="chip" aria-pressed={s === skill} onClick={() => pickSkill(s)}>{s}</button>)}
-          </div>
-          <div aria-live="polite">
-            {skill ? (
-              <div className="skills__text" key={skill}>
-                <p className="mono">{group.title}</p>
-                <h3 className="title title--lg">{skill}</h3>
-                {used.length ? (
-                  <ul className="skills__used">
-                    {used.map((w) => (
-                      <li key={w.slug}><button onClick={() => openRoute('work', w.slug)}><strong>{w.title[0]}</strong><span>{w.title[1]}</span><ArrowOut /></button></li>
-                    ))}
-                  </ul>
-                ) : <p className="skills__blurb">In my toolkit, but not in a project shown here.</p>}
-                <button className="skills__back" onClick={() => setSkill(null)}>Back to {group.title}</button>
-              </div>
-            ) : (
-              <div className="skills__text" key={group.id}>
-                <p className="mono">{group.skills.length} skills</p>
-                <h3 className="title title--lg">{group.title}</h3>
-                <p className="skills__blurb">{group.blurb}</p>
-                <p className="skills__hint"><span className="only-wide">Keep walking to meet the next group. </span>Choose a skill to see which projects use it.</p>
-              </div>
-            )}
-          </div>
-        </Card>
+        <div className="skills__cards" data-picked={skill ? true : undefined}>
+          <Card side="left" className="skills__head">
+            <h2 id="skills-title" className="title title--md"><Lines of={['What I', 'build with.']} /></h2>
+            <div className="skills__groups" role="group" ref={areas} aria-label="Skill areas">
+              {skillGroups.map((g) => (
+                <button key={g.id} className="tag" aria-pressed={g.id === groupId} onClick={() => pickGroup(g.id)}>{g.title}</button>
+              ))}
+            </div>
+          </Card>
+          <Card side="right" className="skills__panel">
+            <p className="sr">{group.title}: {group.skills.join(', ')}.</p>
+            <div className="skills__chips" role="group" aria-label={`Skills: ${group.title}`}>
+              {group.skills.map((s) => <button key={s} className="chip" aria-pressed={s === skill} onClick={() => pickSkill(s)}>{s}</button>)}
+            </div>
+            <div aria-live="polite">
+              {skill ? (
+                <div className="skills__text" key={skill}>
+                  <p className="mono">{group.title}</p>
+                  <h3 className="title title--lg">{skill}</h3>
+                  {used.length ? (
+                    <ul className="skills__used">
+                      {used.map((w) => (
+                        <li key={w.slug}><button onClick={() => openRoute('work', w.slug)}><strong>{w.title[0]}</strong><span>{w.title[1]}</span><ArrowOut /></button></li>
+                      ))}
+                    </ul>
+                  ) : <p className="skills__blurb">In my toolkit, but not in a project shown here.</p>}
+                  <button className="skills__back" onClick={() => setSkill(null)}>Back to {group.title}</button>
+                </div>
+              ) : (
+                <div className="skills__text" key={group.id}>
+                  <p className="mono">{group.skills.length} skills</p>
+                  <h3 className="title title--lg">{group.title}</h3>
+                  <p className="skills__blurb">{group.blurb}</p>
+                  <p className="skills__hint">Keep walking to meet the next group. Choose a skill to see which projects use it.</p>
+                </div>
+              )}
+            </div>
+          </Card>
+        </div>
       </div>
     </section>
   )

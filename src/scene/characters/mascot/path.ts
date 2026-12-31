@@ -1,4 +1,4 @@
-import { BANNERS, POSTERS, SCREENS, STATUE, WALL } from '../../../lib/layout'
+import { BANNERS, POSTERS, SCREENS, STATUE, WALL, lerp } from '../../../lib/layout'
 
 /** Where the bug waits before the visitor arrives. */
 export const HOME = { x: 0.95, z: 5 } as const
@@ -14,21 +14,34 @@ const LINE: [number, number][] = [
   [-180.5, -0.35], [-189, 0.5], [-197.5, 0.25], [-207, 0.3], [-218, 0.6],
 ]
 
-/** Monotone cubic through LINE, so it never swings wider than the points above. */
-const slopes = LINE.map(([z, x], i) => {
-  if (i === 0 || i === LINE.length - 1) return 0
-  const before = (x - LINE[i - 1][1]) / (z - LINE[i - 1][0]), after = (LINE[i + 1][1] - x) / (LINE[i + 1][0] - z)
-  return before * after <= 0 ? 0 : (2 * before * after) / (before + after)
-})
-export function pathX(z: number) {
-  if (z >= LINE[0][0]) return LINE[0][1]
-  const last = LINE.length - 1
-  if (z <= LINE[last][0]) return LINE[last][1]
-  let i = 0
-  while (z < LINE[i + 1][0]) i++
-  const [z0, x0] = LINE[i], [z1, x1] = LINE[i + 1], h = z1 - z0, t = (z - z0) / h, t2 = t * t, t3 = t2 * t
-  return x0 * (2 * t3 - 3 * t2 + 1) + slopes[i] * h * (t3 - 2 * t2 + t) + x1 * (3 * t2 - 2 * t3) + slopes[i + 1] * h * (t3 - t2)
+/** On a tall screen every exhibit stands to one side; at each stop the bug keeps to the other, in full view. */
+const TALL_LINE: [number, number][] = [
+  [HOME.z, HOME.x * 0.5], [-3, 0.3], [-11, 0.35], [-16.5, 0.62], [-20.5, 0.62], [-29, 0.15], [-36, -0.12], [-45, 0.3], [-54, -0.25],
+  [-63, 0.28], [-72, -0.22], [-82, 0], [-90.5, -0.62], [-95, -0.62], [-102, 0], [-108.5, 0.62], [-113, 0.62], [-119, 0.1],
+  ...SCREENS.flatMap(({ side, z }): [number, number][] => [[z + 4.8, side * 0.1], [z + 2.4, side * -0.62], [z - 1.4, side * -0.62], [z - 5.4, side * -0.2]]),
+  [-179.5, -0.68], [-184, -0.68], [-189, -0.2], [-195, 0], [-207, 0.15], [-218, 0.3],
+]
+
+/** Monotone cubic through the points, so it never swings wider than they do. */
+function curve(line: [number, number][]) {
+  const last = line.length - 1
+  const slopes = line.map(([z, x], i) => {
+    if (i === 0 || i === last) return 0
+    const before = (x - line[i - 1][1]) / (z - line[i - 1][0]), after = (line[i + 1][1] - x) / (line[i + 1][0] - z)
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after)
+  })
+  return (z: number) => {
+    if (z >= line[0][0]) return line[0][1]
+    if (z <= line[last][0]) return line[last][1]
+    let i = 0
+    while (z < line[i + 1][0]) i++
+    const [z0, x0] = line[i], [z1, x1] = line[i + 1], h = z1 - z0, t = (z - z0) / h, t2 = t * t, t3 = t2 * t
+    return x0 * (2 * t3 - 3 * t2 + 1) + slopes[i] * h * (t3 - 2 * t2 + t) + x1 * (3 * t2 - 2 * t3) + slopes[i + 1] * h * (t3 - t2)
+  }
 }
+const wideX = curve(LINE), tallX = curve(TALL_LINE)
+/** `wide`: 0 on a phone, 1 on a desktop. */
+export const pathX = (z: number, wide: number) => lerp(tallX(z), wideX(z), wide)
 
 /** 0..1: how much room there is to swerve without running into something. */
 export function roomAt(z: number) {

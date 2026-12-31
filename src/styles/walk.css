@@ -1,6 +1,6 @@
 /* The sections you scroll through. */
 .spacer { height: 105svh }
-.room { min-height: 104svh; padding: 6.5rem var(--gutter) 5rem; display: grid; align-items: center }
+.room { min-height: 104svh; padding: 6.5rem var(--gutter) calc(5rem + var(--tabs)); display: grid; align-items: center }
 
 /* ---- cards ---- */
 .card { position: relative; z-index: 1; width: min(35rem, 100%); pointer-events: auto; opacity: 0; transition: opacity .5s }
@@ -24,7 +24,7 @@
 /* ---- hero ---- */
 .hero {
   --soft: #c3c9d4; --fg-faint: var(--soft); --line-delay: 1.27s;
-  position: relative; height: 100svh; min-height: 34rem; padding: 6.4rem var(--gutter) 1.6rem; color: var(--paper); text-shadow: 0 1px 18px rgb(20 32 46 / .4);
+  position: relative; height: 100svh; min-height: 34rem; padding: 6.4rem var(--gutter) calc(1.6rem + var(--tabs)); color: var(--paper); text-shadow: 0 1px 18px rgb(20 32 46 / .4);
   display: grid; grid-template: auto auto 1fr auto / 1fr auto; column-gap: 2rem;
 }
 .hero > * { pointer-events: auto }
@@ -45,9 +45,9 @@
 .hero__areas button:hover { background: var(--paper); color: var(--ink); text-shadow: none }
 .footer button::after { content: ''; position: absolute; left: 0; right: 0; bottom: .15rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--out) }
 .footer button:hover::after { transform: none; transform-origin: left }
-.hero__meta { position: absolute; left: 35%; bottom: 1.6rem; display: flex; gap: 3.6rem; font-size: .875rem; line-height: 1.45; letter-spacing: -.01em }
+.hero__meta { position: absolute; left: 35%; bottom: calc(1.6rem + var(--tabs)); display: flex; gap: 3.6rem; font-size: .875rem; line-height: 1.45; letter-spacing: -.01em }
 .hero__meta dd { font-weight: 600 }
-.hero__scroll { position: absolute; right: var(--gutter); bottom: 1.6rem; display: flex; align-items: center; gap: .85rem; height: 2.75rem; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase }
+.hero__scroll { position: absolute; right: var(--gutter); bottom: calc(1.6rem + var(--tabs)); display: flex; align-items: center; gap: .85rem; height: 2.75rem; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase }
 .hero__scroll i { position: relative; width: 1px; height: 100%; background: rgb(235 233 227 / .3); overflow: hidden }
 .hero__scroll i::after { content: ''; position: absolute; inset: 0; background: var(--paper); animation: drop 2.2s infinite var(--in-out) }
 @keyframes drop { from { transform: translateY(-101%) } 55%, 70% { transform: none } to { transform: translateY(101%) } }
@@ -69,6 +69,7 @@
 .skills { position: relative; height: 250svh }
 .skills__span { position: absolute; inset: 0 }
 .skills__stage { position: sticky; top: 0; height: 100svh; padding: 6.3rem var(--gutter) 0; display: flex; justify-content: space-between }
+.skills__cards { display: contents }
 .skills__head { width: 23rem; align-self: flex-start }
 .skills__groups, .skills__chips { display: flex; flex-wrap: wrap; gap: .45rem }
 .skills__groups { margin-top: 1.4rem }
@@ -124,12 +125,12 @@
 
 /* ---- contact ---- */
 .contact { height: 150svh }
-.contact__stage { position: sticky; top: 0; min-height: 100svh; display: grid; grid-template-rows: 1fr auto }
+.contact__stage { position: sticky; top: 0; min-height: 100svh; padding-bottom: var(--tabs); display: grid; grid-template-rows: 1fr auto }
 .contact__middle { display: grid; align-content: center; justify-items: center; padding: 6rem var(--gutter) 1rem }
 .contact__card { width: min(46rem, 100%); text-align: center }
 .contact__card .title { width: fit-content; margin: 0 auto; font-size: clamp(2.75rem, min(5.8vw, 10.4vh), 5.75rem) }
-.contact__card::before { display: none }
-.contact__card::after { inset: -3rem -3.25rem; opacity: 1; filter: none; background: radial-gradient(closest-side, rgb(6 8 20 / .78) 35%, transparent) }
+.contact .contact__card::before { display: none }
+.contact .contact__card::after { inset: -3rem -3.25rem; opacity: 1; filter: none; background: radial-gradient(closest-side, rgb(6 8 20 / .78) 35%, transparent) }
 .contact__body { max-width: 27em; margin: 1.7rem auto 0; font-size: clamp(1.0625rem, 1.6vw, 1.5rem); line-height: 1.42; letter-spacing: -.02em; color: var(--fg-soft) }
 .contact__email { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.25rem; margin-top: 2.7rem }
 .email { padding: .1em .08em .18em; margin: 0 -.08em; font-size: clamp(1.65rem, 3.2vw, 3.1rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.1; background: linear-gradient(var(--warm), var(--warm)) 0 100% / 100% 2px no-repeat; transition: background-size .35s var(--out), color .25s }
@@ -178,52 +179,101 @@
   .about__text { font-size: .875rem }
   .about__facts { grid-template-columns: repeat(2, auto); justify-content: start; gap: .6rem 2.5rem }
 }
+/* Sticky here too: the text keeps to the lower part while the hall goes by above it. */
 @media (max-width: 900px) {
-  .skills { height: auto; min-height: 190svh }
-  .skills__stage { position: relative; z-index: 1; height: auto; padding-bottom: 4rem; flex-direction: column; gap: 1.4rem }
-  .skills__head, .skills__panel { width: min(35rem, 100%); align-self: flex-start; margin: 0 }
-  /* The two cards touch here, so they share one patch of mist. */
-  .skills__stage > .card::before, .skills__stage > .card::after { display: none }
-  .skills__stage::before, .skills__stage::after {
-    content: ''; position: absolute; z-index: -1; inset: 3rem -3rem 1rem; transition: opacity var(--theme-time); background: var(--mist); filter: blur(34px);
+  .skills__stage { padding: 0 var(--gutter) calc(var(--tabs) + 1.4rem); flex-direction: column; justify-content: flex-end }
+  .skills__head, .skills__panel { width: min(35rem, 100%); justify-self: start; align-self: flex-start; margin: 0 }
+  .skills__head .title { display: flex; gap: .28em }
+  .skills__groups { margin-top: .9rem }
+  /* A chosen skill takes the place of the chips; its projects sit two abreast to stay short. */
+  [data-picked] .skills__chips { display: none }
+  .skills__used { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem }
+  .skills__used span { display: none }
+  .skills__used svg { grid-row: 1 }
+  /* The two cards touch here, so they share one patch of mist, down to the edge of the screen. */
+  .skills__cards { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem }
+  .skills__cards > .card::before, .skills__cards > .card::after { display: none }
+  .skills__cards::before, .skills__cards::after {
+    content: ''; position: absolute; inset: -4.5rem calc(var(--gutter) * -1) calc(-1.4rem - var(--tabs)); pointer-events: none; transition: opacity var(--theme-time);
+    background: linear-gradient(transparent, var(--mist) 4.5rem calc(100% - 4.5rem), transparent);
   }
-  .skills__stage::before { --mist: var(--mist-day) }
-  .skills__stage::after { --mist: var(--mist-night); opacity: 0 }
-  [data-theme='night'] .skills__stage::before { opacity: 0 }
-  [data-theme='night'] .skills__stage::after { opacity: 1 }
-  .skills__chips { display: flex; margin-bottom: 1.4rem }
-  .only-wide { display: none }
+  .skills__cards::before { --mist: var(--mist-day) }
+  .skills__cards::after { --mist: var(--mist-night); opacity: 0 }
+  [data-theme='night'] .skills__cards::before { opacity: 0 }
+  [data-theme='night'] .skills__cards::after { opacity: 1 }
+  .skills__chips { display: flex; margin-bottom: 1rem }
+  .skills__text > .mono, .skills__hint { display: none }
+  .skills__text .title { margin: 0 0 .5rem; font-size: 1.5rem }
+  .skills__blurb { font-size: .9375rem }
 }
 .no-webgl .skills__chips { display: flex; margin-bottom: 1.4rem }
 @media (max-width: 760px) {
-  .card::before, .card::after { inset: -2.5rem calc(var(--gutter) * -2) }
+  /* The areas are one row to swipe through, running off both edges of the screen. */
+  .skills__groups { flex-wrap: nowrap; margin: .9rem calc(var(--gutter) * -1) 0; padding: 0 var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none }
+  .skills__groups .tag { flex: none }
+  /*
+   * The scene has the upper half to itself: the exhibit on one side, the bug on the other.
+   * The text sits on a solid-enough patch below, faded in from the top edge. No blur here:
+   * it is the dearest thing a phone can be asked to draw.
+   */
+  .card::before, .card::after { inset: -4.5rem calc(var(--gutter) * -1) -13rem; border-radius: 0; filter: none; background: linear-gradient(transparent, var(--mist) 4.5rem calc(100% - 6rem), transparent) }
+  .room { align-items: end; min-height: 120svh; padding-bottom: calc(10svh + 1.25rem + var(--tabs)) }
   .room .journey, #work .card { width: 100% }
   .hero { padding-top: 6rem; grid-template-columns: 1fr }
   .hero__title { font-size: clamp(1.5rem, 7.8vw, 3.6rem) }
-  .hero__areas button { margin-block: 0; padding-block: .68rem }
+  .hero__areas button { margin-block: 0; padding-block: .62rem }
   .hero__badge { display: none }
   .hero__meta { display: none }
-  /* Phones: a short card, so the figure stays in view above it. The rest is one tap away in the story. */
-  .about__text, .about__label, .about__list { display: none }
-  .about__lead { margin-bottom: 1rem; font-size: 1rem }
-  .about__facts { gap: .5rem; margin-bottom: 0 }
-  .about__facts dd { font-size: 1.35rem }
-  .about__facts dt { font-size: .75rem; line-height: 1.2 }
-  .room { align-items: end; min-height: 120svh; padding-bottom: calc(10svh + 2rem) }
-  .contact__middle { align-content: start; padding-top: 6.2rem }
+
+  .contact__middle { align-content: start; padding-top: 5.6rem }
   .contact__card .title { font-size: 10.8vw }
-  .contact__body { margin-top: 1rem }
-  .contact__email { margin-top: 1.3rem; gap: .8rem }
+  .contact .contact__card::after { inset: -2rem calc(var(--gutter) * -1); background: linear-gradient(transparent, rgb(6 8 20 / .74) 3rem calc(100% - 4rem), transparent) }
+  .contact__body { margin-top: .8rem; font-size: 1rem }
+  .contact__email { margin-top: 1rem; gap: .7rem }
   .email { font-size: clamp(1.5rem, 8vw, 2.4rem) }
-  .contact__links { margin-top: 1.4rem; gap: .4rem }
+  .contact__links { margin-top: 1rem; gap: .4rem }
   .contact__links .pill { padding: 0 .95rem; font-size: .8125rem }
   /* One slim row, so the bug below it stays in full view. */
-  .bubble { display: flex; align-items: center; gap: .8rem; width: 100%; margin-top: 1.1rem; padding: .6rem .6rem .6rem 1rem; text-align: left; font-size: .75rem; line-height: 1.35 }
+  .bubble { display: flex; align-items: center; gap: .8rem; width: 100%; margin-top: 1rem; padding: .6rem .6rem .6rem 1rem; text-align: left; font-size: .75rem; line-height: 1.35 }
   .bubble .tag { display: none }
   .bubble > div { margin: 0 }
   .contact__body { text-wrap: balance }
-  .footer { grid-template-columns: 1fr auto }
+  .footer { grid-template-columns: 1fr auto; padding-block: .3rem }
   .footer p + p { display: none }
+}
+@media (max-width: 760px), (max-height: 520px) {
+  /* Short cards, so what they describe stays in view above them. The rest is one tap away. */
+  .about__text, .about__label, .about__list { display: none }
+  .about__lead { margin-bottom: 1rem; font-size: .9375rem }
+  .about__facts { gap: .5rem; margin: 1rem 0 0 }
+  .about__facts dd { font-size: 1.3rem }
+  .about__facts dt { font-size: .75rem; line-height: 1.2 }
+
+  .journey .title { padding-bottom: .5rem; font-size: 1.7rem }
+  .entry { padding-top: .7rem }
+  .entry + .entry { margin-top: .8rem }
+  .entry > .mono, .entry .tag { display: none }
+  .entry h3 { margin: 0; font-size: 1.1875rem }
+  .entry__role { font-size: .8125rem }
+  .entry__text { margin-top: .35rem; font-size: .875rem; line-height: 1.45 }
+
+  .work__heading { display: flex; gap: .28em; margin-bottom: .8rem; padding-bottom: .5rem; font-size: 1.7rem }
+  .project .title { margin: .35rem 0 .5rem; font-size: 1.5rem; line-height: 1.08 }
+  .project__role { display: none }
+  .project__summary { margin-top: 0; font-size: .9375rem }
+  .stack { margin-top: .6rem; font-size: .75rem }
+  .project .pill { margin-top: .9rem }
+
+  .rows { margin-top: .7rem }
+  .rows button { padding: .62rem 2rem .62rem 0 }
+  .rows strong { overflow: hidden; font-size: .9375rem; text-overflow: ellipsis; white-space: nowrap }
+  .rows svg { top: 1rem }
+  .rows .mono { display: none }
+  .notebook .title { display: flex; gap: .28em; font-size: 1.7rem }
+  .rows--notes button { padding-block: .8rem }
+  .rows--notes strong { margin: 0; white-space: normal }
+  .rows--notes span:not(.mono) { display: none }
+  .rows--notes .mono { display: block; font-size: .75rem }
 }
 /* Short screens: phones on their side and small phones. The bubble only repeats the links above it. */
 @media (max-width: 760px) and (max-height: 740px), (max-height: 520px) {
@@ -235,7 +285,9 @@
   .hero__statement { margin-top: .6rem; font-size: .875rem }
   .hero__areas, .hero__badge small { display: none }
   .hero__meta { left: var(--gutter); gap: 2rem }
-  .room { padding-block: 4.4rem 1rem }
+  .room { padding-block: 4.4rem calc(1rem + var(--tabs)) }
+  .skills__head, .work__heading { display: none }
+  .skills__blurb { display: none }
   .title--xl { font-size: 1.9rem }
   .work__heading { margin-bottom: .8rem; padding-bottom: .7rem }
   .contact__middle { padding-top: 4.6rem }
@@ -243,4 +295,19 @@
   .contact__body { margin-top: .6rem }
   .contact__email { margin-top: .9rem }
   .contact__links { margin-top: 1.1rem }
+}
+/* Small phones: less text, so the exhibit and the bug keep their place above it. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .hero__areas { display: grid; grid-template-columns: auto auto; justify-content: space-between; column-gap: 1.5rem }
+  .hero__areas button { padding-block: .5rem }
+  .hero__scroll { display: none }
+  .about__lead { font-size: .875rem }
+  .skills__blurb, .stack, .entry__role { display: none }
+  .skills__chips { gap: .35rem; margin-bottom: .7rem }
+  .chip { min-height: 2.15rem; padding: 0 .8rem; font-size: .75rem }
+  .entry__text { font-size: .8125rem }
+  .contact__middle { padding-top: 5rem }
+  .contact__body { font-size: .9375rem }
+  .contact__links .pill { min-height: 2.5rem; padding: 0 .75rem; font-size: .75rem }
+  .footer { display: none }
 }

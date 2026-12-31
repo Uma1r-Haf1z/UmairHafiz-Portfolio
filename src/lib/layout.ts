@@ -83,14 +83,28 @@ export const STOPS = [
 ] as const
 export type StopId = (typeof STOPS)[number]['id']
 
-/** On a tall screen the exhibits hang above the text, so the camera faces straight down the hall. */
+/** Where a tall-screen camera aims: far down the hall, `turn` to the right and `down`, both as a slope. */
+const AHEAD = 23
+const tall = (x: number, z: number, turn: number, down = 0.27): { pos: Vec3; look: Vec3 } =>
+  ({ pos: [x, 1.85, z], look: [x + turn * AHEAD, 1.85 - down * AHEAD, z - AHEAD] })
+
+/**
+ * On a tall screen the text fills the lower half. The camera looks down so the floor rises to
+ * meet it: the exhibit stands to one side and the bug on the other, both above the text.
+ */
 export const TALL_STOPS: Partial<Record<StopId, { pos: Vec3; look: Vec3 }>> = {
-  now: { pos: [-0.35, 1.85, -86.5], look: [0.5, 2.15, -110] },
-  before: { pos: [0.35, 1.85, -104.5], look: [-0.5, 2.15, -128] },
-  'work-1': { pos: [-0.3, 1.85, -122.6], look: [0.4, 2.2, -146] },
-  'work-2': { pos: [0.3, 1.85, -135.6], look: [-0.4, 2.2, -159] },
-  'work-3': { pos: [-0.3, 1.85, -148.6], look: [0.4, 2.2, -172] },
-  'work-4': { pos: [0.3, 1.85, -161.6], look: [-0.4, 2.2, -185] },
+  about: { pos: [0.25, 1.75, -12.7], look: [-0.35, -0.1, -17.9] },
+  'skills-in': tall(0, -29, 0),
+  'skills-out': tall(0, -76, 0),
+  now: tall(-0.4, -86.4, 0.18),
+  before: tall(0.4, -104.4, -0.18),
+  'work-1': tall(-0.45, -122.6, 0.16),
+  'work-2': tall(0.45, -135.6, -0.16),
+  'work-3': tall(-0.45, -148.6, 0.16),
+  'work-4': tall(0.45, -161.6, -0.16),
+  more: tall(-0.45, -174.8, 0.13),
+  notes: tall(0, -190.4, 0),
+  contact: { pos: [0, 2, -206], look: [0, 0.6, -240] },
 }
 
 /** Names for the wayfinder, by camera z. */

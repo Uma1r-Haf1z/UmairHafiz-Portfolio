@@ -118,6 +118,16 @@ export function scrollToStop(id: StopId, immediate = false) {
   if (lenis) lenis.scrollTo(y, { immediate, duration: 1.6, easing: (t) => 1 - (1 - t) ** 4 })
   else window.scrollTo({ top: y, behavior: 'auto' })
 }
+/** Remembers where the page is scrolled to. Call the result to go back there. */
+export function markPlace() {
+  const y = window.scrollY, width = innerWidth
+  return () => {
+    // After turning the phone the old offset means nothing; keepPlace() finds the stop again.
+    if (innerWidth !== width || Math.abs(window.scrollY - y) < 2) return
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
+    else window.scrollTo(0, y)
+  }
+}
 /** Locks page scroll while an overlay or the preloader is up. */
 export function lockScroll(locked: boolean) {
   document.documentElement.classList.toggle('is-locked', locked)
@@ -130,7 +140,7 @@ export function startWalk() {
   if (started) return
   started = true
   if (!walk.reduced) {
-    const nested = (n: Element) => !!n.closest?.('.overlay, .menu')
+    const nested = (n: Element) => !!n.closest?.('.overlay')
     lenis = new Lenis({
       lerp: 0.085, wheelMultiplier: 0.9, prevent: nested,
       virtualScroll: ({ event, deltaY }) =>

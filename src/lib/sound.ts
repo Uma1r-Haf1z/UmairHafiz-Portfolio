@@ -3,20 +3,16 @@ import { lerp } from './layout'
 import { getRoute } from './router'
 import { bus, onFrame, walk } from './walk'
 
-/** Silent until the visitor asks for it. Nothing here is a recording. */
+/** Silent until the visitor walks in with sound. Nothing here is a recording. */
 export type SoundState = 'off' | 'on' | 'waiting'
 type Request = { name: EffectName; pan?: number; distance?: number; level?: number; delay?: number }
 
-const KEY = 'sound'
 const FADE = 0.6
 const LEVEL = 0.8
 /** Shortest time between two plays of the same effect, in seconds. */
 const GAP: Partial<Record<EffectName, number>> = { patter: 0.045, step: 0.18, tick: 0.05, squeak: 0.12, giggle: 0.35, chuckle: 0.45, firework: 0.07, thud: 0.05, door: 1.5, whoosh: 0.5 }
 
-const remember = (value: string) => { try { localStorage.setItem(KEY, value) } catch { /* private mode: the choice just isn't kept */ } }
-const remembered = () => { try { return localStorage.getItem(KEY) } catch { return null } }
-
-let wanted = remembered() === 'on'
+let wanted = false
 let ctx: AudioContext | null = null
 let master: GainNode
 let noise: AudioBuffer
@@ -155,7 +151,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) void ctx.suspend()
   else void ctx.resume()
 })
-/** Someone who left sound on gets it back with their first click or key press. Controls marked data-sound decide for themselves. */
+/** If the phone or browser cut the sound off, the next click or key press brings it back. Controls marked data-sound decide for themselves. */
 const wake = (e: Event) => {
   if (!wanted || document.hidden || ctx?.state === 'running') return
   if ((e.target as Element).closest?.('[data-sound]') || (e instanceof KeyboardEvent && e.key === 'Escape')) return
@@ -171,7 +167,6 @@ export const sound = {
     else sound.set(true)
   },
   set(on: boolean) {
-    remember(on ? 'on' : 'off')
     if (on) turnOn(true)
     else turnOff()
   },
